@@ -1,61 +1,88 @@
-name: Build and publish Xevion preview
+name: Build Xevion OS ISO and publish desktop preview
+
 on:
   push:
     branches: [main]
-    paths:
-      - 'index.html'
-      - 'styles.css'
-      - 'desktop.js'
-      - 'cpu/**'
-      - '.github/workflows/pages.yml'
   workflow_dispatch:
+
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
+
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: xevion-main
+  cancel-in-progress: false
+
 jobs:
-  build:
+  build-iso:
+    name: Build bootable Alpine-based ISO
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Check out Xevion OS
         uses: actions/checkout@v4
-      - name: Build Xevion Core emulator
-        run: make -C cpu
-      - name: Upload downloadable Xevion preview artifact
+
+      - name: Build Xevion OS with Alpine mkimage
+        run: |
+          mkdir -p dist
+          docker run --rm --privileged \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -w /work \
+            alpine:edge sh -euxc '
+              apk add --no-cache abuild apk-tools alpine-conf busybox fakeroot \
+                syslinux xorriso squashfs-tools mtools grub-efi git
+              git clone --depth 1 https://github.com/alpinelinux/aports.git /tmp/aports
+              install -m 0644 build/mkimg.xevion.sh /tmp/aports/scripts/mkimg.xevion.sh
+              /tmp/aports/scripts/mkimage.sh \
+                --arch x86_64 \
+                --profile xevion \
+                --outdir /work/dist \
+                --workdir /tmp/xevion-mkimage
+              set -- /work/dist/*.iso
+              test -f "$1"
+              test -s "$1"
+              xorriso -indev "$1" -report_el_torito as_mkisofs
+            '
+
+      - name: Generate SHA-256 checksum
+        run: |
+          cd dist
+          sha256sum *.iso > SHA256SUMS
+
+      - name: Upload ISO build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: xevion-os-preview-${{ github.sha }}
+          name: xevion-os-iso
           path: |
-            index.html
-            styles.css
-            desktop.js
-            README.md
-            BUILDING.md
-            cpu/xevion-core
-            cpu/programs/hello.xvm
-            cpu/ISA.md
+            dist/*.iso
+            dist/SHA256SUMS
           if-no-files-found: error
-          retention-days: 14
-  deploy:
-    needs: build
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+          retention-days: 30
+
+      - name: Publish direct ISO download on GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="xevion-${GITHUB_SHA::12}"
+          gh release create "$tag" dist/*.iso dist/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Xevion OS ISO ${GITHUB_SHA::7}" \
+            --notes "Automated x86_64 bootable ISO build from main. Verify the download with SHA256SUMS. This is an experimental live image."
+
+  deploy-preview:
+    name: Publish browser desktop preview
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Check out Xevion OS
         uses: actions/checkout@v4
-      - name: Configure Pages
+      - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Upload desktop preview for Pages
+      - name: Upload desktop preview
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
-      - name: Deploy
+      - name: Deploy desktop preview
         id: deployment
         uses: actions/deploy-pages@v4
