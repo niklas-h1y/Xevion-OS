@@ -8,8 +8,13 @@ profile_xevion() {
   profile_abbrev="xevion"
   arch="x86_64"
 
+  # CI does not hold a private Alpine package-signing key. The generated
+  # modloop is therefore unsigned; Alpine repository packages remain verified
+  # by apk during the build. Do not treat this experimental ISO as signed.
+  modloop_sign=no
+
   # Keep the standard Alpine live boot/kernel/firmware setup and add an
-  # XFCE/Xorg desktop stack. The browser desktop prototype remains separate.
+  # XFCE/Xorg desktop package set. The browser desktop prototype remains separate.
   apks="$apks
     xfce4
     xfce4-terminal
