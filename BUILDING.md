@@ -2,11 +2,19 @@
 
 Xevion OS is an experimental x86_64 Linux distribution based on Alpine Linux.
 
-## Bootable ISO
+## Bootable desktop ISO
 
 The supported automated build is the GitHub Actions workflow on `main`.
 Every push to `main` builds an Alpine-based hybrid ISO using Alpine's official
-`aports/scripts/mkimage.sh` and the project profile in `build/mkimg.xevion.sh`.
+`aports/scripts/mkimage.sh`, the project profile in
+`build/mkimg.xevion.sh`, and the first-boot desktop overlay in
+`build/genapkovl-xevion.sh`.
+
+The ISO is configured to start LightDM and log into a dedicated unprivileged
+`xevion` account, opening an XFCE desktop with a custom Xevion wallpaper,
+Papirus icons, a bottom taskbar, application menu, system tray, audio control,
+clock, desktop launchers and Xfce Terminal. Use `Super+Enter` for Terminal
+and `Super+E` for Files.
 
 After a successful run:
 
@@ -17,11 +25,11 @@ After a successful run:
   repository. Use the Release asset to download the ISO directly.
 
 The image targets x86_64 BIOS/UEFI PCs and virtual machines. It is an
-experimental Alpine live image with an XFCE/Xorg package set, not a finished
-installer, and hardware compatibility has not yet been certified. Test it in
-a disposable QEMU/KVM virtual machine before considering physical hardware.
-The build uses a temporary CI key for its local APK index; the ISO is not
-signed with a persistent Xevion release key.
+experimental Alpine live image, not an installer. The live desktop is
+ephemeral unless persistent storage is configured. The build checks the
+hybrid boot catalog, but the desktop still needs an end-to-end QEMU/KVM or
+physical boot test. The build uses a temporary CI key for its local APK index;
+the ISO is not signed with a persistent Xevion release key.
 
 ## Browser preview
 
@@ -31,8 +39,8 @@ Open `index.html` directly, or run:
 python3 -m http.server 8000
 ```
 
-Then visit `http://localhost:8000`. This is a browser mockup, not the native
-Linux desktop session.
+Then visit `http://localhost:8000`. This remains a separate browser mockup,
+not the native Linux desktop session.
 
 ## Xevion Core emulator
 
@@ -48,9 +56,7 @@ or Linux kernel architecture port.
 
 ## Current limitations
 
-- The browser desktop is a visual/interaction preview, not a native shell.
-- The ISO is an experimental Alpine live image with desktop packages; an
-  integrated Xevion-branded native shell and first-boot experience remain
-  future work.
-- No installer, secure update system, signing infrastructure or hardware
-  compatibility matrix exists yet.
+- The native desktop uses XFCE components, customized for Xevion; it is not
+  yet a bespoke desktop environment or window manager.
+- No installer, secure update system, persistent release-signing
+  infrastructure or hardware compatibility matrix exists yet.
