@@ -1,5 +1,5 @@
 # Xevion OS image profile for Alpine's official mkimage tooling.
-# This creates a bootable x86_64 hybrid ISO using Alpine's standard live system.
+# This creates a bootable x86_64 hybrid ISO with an auto-starting XFCE desktop.
 profile_xevion() {
   profile_standard
   title="Xevion OS"
@@ -14,15 +14,30 @@ profile_xevion() {
   # signed by the Xevion project.
   modloop_sign=no
 
-  # Keep the standard Alpine live boot/kernel/firmware setup and add an
-  # XFCE/Xorg desktop package set. The browser desktop prototype remains separate.
+  # Generate an Alpine apkovl that enables LightDM, creates a regular desktop
+  # user on boot, and seeds XFCE with the Xevion panel, icons and terminal.
+  apkovl="genapkovl-xevion.sh"
+  hostname="xevion"
+
   apks="$apks
     xfce4
     xfce4-terminal
+    xfce4-taskmanager
+    xfce4-screenshooter
+    xfce4-whiskermenu-plugin
+    xfce4-pulseaudio-plugin
+    xfce4-power-manager
+    xfce4-notifyd
+    thunar
+    thunar-volman
+    gvfs
+    papirus-icon-theme
+    adwaita-icon-theme
     xorg-server
     xf86-input-libinput
     mesa-dri-gallium
     dbus
+    dbus-x11
     elogind
     polkit-elogind
     lightdm
