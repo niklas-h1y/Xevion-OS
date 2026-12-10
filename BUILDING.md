@@ -4,7 +4,7 @@ Xevion OS is an experimental x86_64 Linux distribution based on Alpine Linux.
 
 ## Bootable desktop ISO
 
-The supported automated build is the GitHub Actions workflow on `main`.
+The supported automated build is the GitHub Actions workflow on `main`. It produces both 32-bit x86 and 64-bit x86_64 variants.
 Every push to `main` builds an Alpine-based hybrid ISO using Alpine's official
 `aports/scripts/mkimage.sh`, the project profile in
 `build/mkimg.xevion.sh`, and the first-boot desktop overlay in
@@ -24,7 +24,7 @@ After a successful run:
   in a ZIP. That artifact contains only the ISO and checksum, not the source
   repository. Use the Release asset to download the ISO directly.
 
-The image targets x86_64 BIOS/UEFI PCs and virtual machines. It is an
+The 32-bit x86 image targets legacy BIOS and 32-bit UEFI systems; the x86_64 image targets standard 64-bit BIOS/UEFI PCs and virtual machines. It is an
 experimental Alpine live image, not an installer. The live desktop is
 ephemeral unless persistent storage is configured. The build checks the
 hybrid boot catalog, but the desktop still needs an end-to-end QEMU/KVM or
