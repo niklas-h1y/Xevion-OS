@@ -29,18 +29,15 @@ jobs:
             alpine:edge sh -euxc '
               apk add --no-cache abuild apk-tools alpine-conf busybox fakeroot \
                 syslinux xorriso squashfs-tools mtools grub-efi git
-              # mkimage signs its temporary local APK index. Generate a
-              # one-run key and install its public half without doas.
               PACKAGER="Xevion OS CI <build@xevion.invalid>" abuild-keygen -a -n
               cp /root/.config/abuild/*.rsa.pub /etc/apk/keys/
               git clone --depth 1 https://github.com/alpinelinux/aports.git /tmp/aports
               install -m 0644 build/mkimg.xevion.sh /tmp/aports/scripts/mkimg.xevion.sh
               install -m 0755 build/genapkovl-xevion.sh /tmp/aports/scripts/genapkovl-xevion.sh
-              # APK 3 removed the legacy --no-chown option still used by
-              # current mkimage scripts. Remove only that obsolete flag.
+              # APK 3 removed this legacy option from current mkimage scripts.
               grep -RIl -- "--no-chown" /tmp/aports/scripts | xargs -r sed -i "s/ --no-chown//g"
               /tmp/aports/scripts/mkimage.sh \
-                --arch "x86 x86_64" \\
+                --arch "x86 x86_64" \
                 --profile xevion \
                 --hostkeys \
                 --repository https://dl-cdn.alpinelinux.org/alpine/edge/main \
@@ -54,15 +51,21 @@ jobs:
                 cfg="$(mktemp)"
                 xorriso -indev "$iso" -report_el_torito as_mkisofs
                 xorriso -osirrox on -indev "$iso" -extract /boot/syslinux/syslinux.cfg "$cfg"
-                grep -q '^PROMPT 0
+                grep -q "^PROMPT 0$" "$cfg"
+                grep -q "^DEFAULT lts$" "$cfg"
+                grep -q "^LABEL lts$" "$cfg"
+                rm -f "$cfg"
+                found=$((found + 1))
+              done
+              test "$found" -eq 2
             '
 
-      - name: Generate SHA-256 checksum
+      - name: Generate SHA-256 checksums
         run: |
           cd dist
           sha256sum *.iso > SHA256SUMS
 
-      - name: Upload ISO build artifact
+      - name: Upload ISO build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: xevion-os-isos
@@ -72,7 +75,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish direct ISO download on GitHub Releases
+      - name: Publish direct ISO downloads on GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -81,90 +84,3 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --title "Xevion OS ISO ${GITHUB_SHA::7}" \
             --notes "Automated 32-bit x86 and 64-bit x86_64 bootable desktop ISO builds from main. Verify downloads with SHA256SUMS. This is an experimental live image; it is not signed with a persistent project release key."
- "$cfg"
-                grep -q '^DEFAULT lts
-            '
-
-      - name: Generate SHA-256 checksum
-        run: |
-          cd dist
-          sha256sum *.iso > SHA256SUMS
-
-      - name: Upload ISO build artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: xevion-os-iso
-          path: |
-            dist/*.iso
-            dist/SHA256SUMS
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Publish direct ISO download on GitHub Releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          tag="xevion-${GITHUB_SHA::12}"
-          gh release create "$tag" dist/*.iso dist/SHA256SUMS \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "Xevion OS ISO ${GITHUB_SHA::7}" \
-            --notes "Automated x86_64 bootable ISO build from main. Verify the download with SHA256SUMS. This is an experimental live image; it is not signed with a persistent project release key."
- "$cfg"
-                grep -q '^LABEL lts
-            '
-
-      - name: Generate SHA-256 checksum
-        run: |
-          cd dist
-          sha256sum *.iso > SHA256SUMS
-
-      - name: Upload ISO build artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: xevion-os-iso
-          path: |
-            dist/*.iso
-            dist/SHA256SUMS
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Publish direct ISO download on GitHub Releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          tag="xevion-${GITHUB_SHA::12}"
-          gh release create "$tag" dist/*.iso dist/SHA256SUMS \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "Xevion OS ISO ${GITHUB_SHA::7}" \
-            --notes "Automated x86_64 bootable ISO build from main. Verify the download with SHA256SUMS. This is an experimental live image; it is not signed with a persistent project release key."
- "$cfg"
-                rm -f "$cfg"
-                found=$((found + 1))
-              done
-              test "$found" -eq 2
-            '
-
-      - name: Generate SHA-256 checksum
-        run: |
-          cd dist
-          sha256sum *.iso > SHA256SUMS
-
-      - name: Upload ISO build artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: xevion-os-iso
-          path: |
-            dist/*.iso
-            dist/SHA256SUMS
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Publish direct ISO download on GitHub Releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          tag="xevion-${GITHUB_SHA::12}"
-          gh release create "$tag" dist/*.iso dist/SHA256SUMS \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "Xevion OS ISO ${GITHUB_SHA::7}" \
-            --notes "Automated x86_64 bootable ISO build from main. Verify the download with SHA256SUMS. This is an experimental live image; it is not signed with a persistent project release key."
