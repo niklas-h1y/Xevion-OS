@@ -6,13 +6,19 @@ profile_xevion() {
   desc="Xevion OS experimental x86_64 live desktop based on Alpine Linux."
   image_name="xevion-os"
   profile_abbrev="xevion"
-  arch="x86_64"
+  # The same profile can target both 32-bit x86 and 64-bit x86_64.
+  arch="x86 x86_64"
 
   # CI does not hold a persistent release-signing key. The modloop is
   # unsigned; the temporary local APK index is signed with an ephemeral CI
   # key generated during the build. Do not treat this experimental ISO as
   # signed by the Xevion project.
   modloop_sign=no
+
+  # Do not stop at an interactive Syslinux "boot:" prompt. The generated
+  # config should boot the default LTS kernel automatically.
+  syslinux_prompt=0
+  syslinux_timeout=30
 
   # Generate an Alpine apkovl that enables LightDM, creates a regular desktop
   # user on boot, and seeds XFCE with the Xevion panel, icons and terminal.
