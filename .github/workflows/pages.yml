@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: xevion-iso-main
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build-iso:
