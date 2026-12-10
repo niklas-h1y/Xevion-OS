@@ -37,10 +37,13 @@ profile_xevion() {
     xf86-input-libinput
     mesa-dri-gallium
     dbus
+    dbus-openrc
     dbus-x11
     elogind
+    elogind-openrc
     polkit-elogind
     lightdm
+    lightdm-openrc
     lightdm-gtk-greeter
   "
 }
