@@ -1,4 +1,4 @@
-name: Deploy Xevion desktop preview
+name: Build and publish Xevion preview
 on:
   push:
     branches: [main]
@@ -6,6 +6,7 @@ on:
       - 'index.html'
       - 'styles.css'
       - 'desktop.js'
+      - 'cpu/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
@@ -16,7 +17,30 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build Xevion Core emulator
+        run: make -C cpu
+      - name: Upload downloadable Xevion preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: xevion-os-preview-${{ github.sha }}
+          path: |
+            index.html
+            styles.css
+            desktop.js
+            README.md
+            BUILDING.md
+            cpu/xevion-core
+            cpu/programs/hello.xvm
+            cpu/ISA.md
+          if-no-files-found: error
+          retention-days: 14
   deploy:
+    needs: build
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -26,7 +50,7 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Upload desktop preview
+      - name: Upload desktop preview for Pages
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
