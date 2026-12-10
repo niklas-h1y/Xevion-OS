@@ -31,6 +31,9 @@ jobs:
                 syslinux xorriso squashfs-tools mtools grub-efi git
               git clone --depth 1 https://github.com/alpinelinux/aports.git /tmp/aports
               install -m 0644 build/mkimg.xevion.sh /tmp/aports/scripts/mkimg.xevion.sh
+              # APK 3 removed the legacy --no-chown option still used by
+              # current mkimage scripts. Remove only that obsolete flag.
+              grep -RIl -- "--no-chown" /tmp/aports/scripts | xargs -r sed -i "s/ --no-chown//g"
               /tmp/aports/scripts/mkimage.sh \
                 --arch x86_64 \
                 --profile xevion \
