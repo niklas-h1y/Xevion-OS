@@ -17,9 +17,22 @@ rc_add() {
   ln -sf "/etc/init.d/$1" "$tmp/etc/runlevels/$2/$1"
 }
 
-# Tell Alpine's live initramfs to install its normal baseline boot services.
-: > "$tmp/etc/.default_boot_services"
+# Add the normal live-system services explicitly. We intentionally omit
+# Alpine's firstboot service so a desktop boot never drops into setup prompts.
 printf '%s\n' "$HOSTNAME" > "$tmp/etc/hostname"
+rc_add devfs sysinit
+rc_add dmesg sysinit
+rc_add mdev sysinit
+rc_add hwdrivers sysinit
+rc_add modloop sysinit
+rc_add modules boot
+rc_add sysctl boot
+rc_add hostname boot
+rc_add bootmisc boot
+rc_add syslog boot
+rc_add mount-ro shutdown
+rc_add killprocs shutdown
+rc_add savecache shutdown
 
 # Create a normal, unprivileged desktop account before LightDM starts.
 cat > "$tmp/etc/init.d/xevion-user" <<'SERVICE'
