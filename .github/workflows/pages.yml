@@ -29,10 +29,10 @@ jobs:
             alpine:edge sh -euxc '
               apk add --no-cache abuild apk-tools alpine-conf busybox fakeroot \
                 syslinux xorriso squashfs-tools mtools grub-efi git
-              # mkimage signs its temporary local APK index. Use an ephemeral
-              # CI key and include its public key in the image; never publish
-              # or reuse this private key for release signing.
-              PACKAGER="Xevion OS CI <build@xevion.invalid>" abuild-keygen -a -i -n
+              # mkimage signs its temporary local APK index. Generate a
+              # one-run key and install its public half without doas.
+              PACKAGER="Xevion OS CI <build@xevion.invalid>" abuild-keygen -a -n
+              cp /root/.config/abuild/*.rsa.pub /etc/apk/keys/
               git clone --depth 1 https://github.com/alpinelinux/aports.git /tmp/aports
               install -m 0644 build/mkimg.xevion.sh /tmp/aports/scripts/mkimg.xevion.sh
               # APK 3 removed the legacy --no-chown option still used by
