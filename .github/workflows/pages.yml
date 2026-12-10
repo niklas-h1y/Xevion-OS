@@ -1,4 +1,4 @@
-name: Build Xevion OS ISO and publish desktop preview
+name: Build Xevion OS ISO
 
 on:
   push:
@@ -7,11 +7,9 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
-  group: xevion-main
+  group: xevion-iso-main
   cancel-in-progress: false
 
 jobs:
@@ -36,6 +34,8 @@ jobs:
               /tmp/aports/scripts/mkimage.sh \
                 --arch x86_64 \
                 --profile xevion \
+                --repository https://dl-cdn.alpinelinux.org/alpine/edge/main \
+                --repository https://dl-cdn.alpinelinux.org/alpine/edge/community \
                 --outdir /work/dist \
                 --workdir /tmp/xevion-mkimage
               set -- /work/dist/*.iso
@@ -68,21 +68,3 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --title "Xevion OS ISO ${GITHUB_SHA::7}" \
             --notes "Automated x86_64 bootable ISO build from main. Verify the download with SHA256SUMS. This is an experimental live image."
-
-  deploy-preview:
-    name: Publish browser desktop preview
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out Xevion OS
-        uses: actions/checkout@v4
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - name: Upload desktop preview
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-      - name: Deploy desktop preview
-        id: deployment
-        uses: actions/deploy-pages@v4
