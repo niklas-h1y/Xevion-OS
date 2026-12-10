@@ -23,11 +23,11 @@ reboots unless the user configures persistent storage.
 
 ## Output
 
-The build produces a bootable x86_64 hybrid ISO named similar to:
+The build produces a bootable x86 and x86_64 hybrid ISOs named similar to:
 
-`xevion-os-<date>-x86_64.iso`
+`xevion-os-<date>-x86.iso` and `xevion-os-<date>-x86_64.iso`
 
-The image uses Alpine's standard live boot infrastructure (kernel, initramfs,
+Both images use Alpine's standard live boot infrastructure (kernel, initramfs,
 Syslinux/EFI boot support and SquashFS root filesystem) with the Xevion XFCE
 session overlay. This is an experimental live image, not an installer or a
 finished distribution.
@@ -46,10 +46,7 @@ scripts/mkimage.sh --arch x86_64 --profile xevion --hostkeys \
   --outdir dist --workdir /tmp/xevion-mkimage
 ```
 
-The workflow checks that the ISO exists and is non-empty, asks xorriso to
-inspect its El Torito boot catalog, calculates SHA-256, uploads an ISO-only
-workflow artifact, and attaches the raw `.iso` plus checksum file to a
-GitHub Release. GitHub Actions artifacts are ZIP-wrapped by GitHub; use the
+The workflow builds both 32-bit x86 and 64-bit x86_64 variants. It checks each ISO's El Torito boot catalog and extracts the Syslinux configuration to assert that the default LTS kernel is selected with the interactive `boot:` prompt disabled. It then calculates SHA-256, uploads the ISO files, and attaches the raw `.iso` files plus checksum file to a GitHub Release. GitHub Actions artifacts are ZIP-wrapped by GitHub; use the
 Release asset for a direct `.iso` download.
 
 The temporary CI signing key is not a persistent Xevion release-signing key.
