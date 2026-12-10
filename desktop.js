@@ -1,0 +1,21 @@
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const apps={
+ files:{title:"My Files",body:`<h2>Your files, in one place.</h2><p>Browse your Xevion workspace.</p><div class="file-row"><span>▰ &nbsp; Documents</span><span>Folder</span></div><div class="file-row"><span>▰ &nbsp; Downloads</span><span>Folder</span></div><div class="file-row"><span>▰ &nbsp; Pictures</span><span>Folder</span></div><div class="file-row"><span>▤ &nbsp; Welcome.txt</span><span>2 KB</span></div>`},
+ terminal:{title:"Terminal",body:`<h2>Welcome to Xevion</h2><p>A preview terminal. Commands are simulated in this browser build.</p><div class="terminal-output">xevion@desktop:~$ neofetch<br><b> XEVION OS</b> &nbsp; Alpine Linux · x86_64<br> Kernel: Linux (host preview)<br> Shell: xsh 0.1<br> CPU: Xevion Core (emulator concept)<br><br>xevion@desktop:~$ <span style="color:#fff">_</span></div>`},
+ settings:{title:"System Settings",body:`<h2>Make it yours.</h2><p>Personalise your Xevion experience.</p><div class="setting-row"><span>Appearance</span><span>Dark · Midnight</span></div><div class="setting-row"><span>Display</span><span>1920 × 1080</span></div><div class="setting-row"><span>Network</span><span>Connected</span></div><div class="setting-row"><span>About</span><span>Xevion OS 0.1 preview</span></div>`},
+ store:{title:"Discover",body:`<h2>Discover something new.</h2><p>App discovery is coming to Xevion.</p><div class="file-row"><span>✳ &nbsp; Alpine packages</span><span>APK</span></div><div class="file-row"><span>◉ &nbsp; Open-source apps</span><span>Coming soon</span></div>`},
+ browser:{title:"Web",body:`<h2>The web, your way.</h2><p>A native browser will be selected for the first Xevion image. This preview does not load external pages.</p><div class="setting-row"><span>Browser engine</span><span>To be decided</span></div>`},
+ about:{title:"About Xevion",body:`<h2>A new experience. A new generation.</h2><p>Xevion OS is an experimental Alpine Linux desktop project for x86_64 computers.</p><div class="setting-row"><span>Project version</span><span>0.1 · Prototype</span></div><div class="setting-row"><span>Package manager</span><span>APK</span></div><div class="setting-row"><span>CPU project</span><span>Xevion Core VM</span></div>`}
+};
+function openApp(id){const app=apps[id];if(!app)return;const area=$("#window-area");area.innerHTML=`<article class="app-window ${id==="terminal"?"": "small"}"><header class="window-titlebar"><span>${app.title}</span><div class="window-controls"><button aria-label="Minimize"></button><button aria-label="Close" class="close-window"></button></div></header><div class="window-content">${app.body}</div></article>`;$("#launcher").classList.remove("open");$("#welcome-card").style.display="none";area.querySelector(".close-window").onclick=()=>area.innerHTML="";toast(app.title+" opened");}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove("show"),1900)}
+$$("[data-app]").forEach(b=>b.addEventListener("click",()=>openApp(b.dataset.app)));
+$("#launcher-toggle").onclick=()=>$("#launcher").classList.toggle("open");
+$("#welcome-open").onclick=()=>{$("#welcome-card").style.display="none";$("#launcher").classList.add("open")};
+$("#quick-toggle").onclick=()=>$("#quick-panel").classList.toggle("open");
+$("#close-quick").onclick=()=>$("#quick-panel").classList.remove("open");
+$$(".quick-tile").forEach(b=>b.onclick=()=>b.classList.toggle("active"));
+$("#app-search").addEventListener("input",e=>{$$("#app-grid button").forEach(b=>b.style.display=b.textContent.toLowerCase().includes(e.target.value.toLowerCase())?"grid":"none")});
+function tick(){const d=new Date();$("#clock").textContent=d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});$("#date-label").textContent=d.toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"})}
+tick();setInterval(tick,15000);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("#launcher").classList.remove("open");$("#quick-panel").classList.remove("open")}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){$("#launcher").classList.add("open");$("#app-search").focus()}});
