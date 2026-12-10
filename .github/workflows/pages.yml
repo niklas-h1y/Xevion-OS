@@ -29,6 +29,10 @@ jobs:
             alpine:edge sh -euxc '
               apk add --no-cache abuild apk-tools alpine-conf busybox fakeroot \
                 syslinux xorriso squashfs-tools mtools grub-efi git
+              # mkimage signs its temporary local APK index. Use an ephemeral
+              # CI key and include its public key in the image; never publish
+              # or reuse this private key for release signing.
+              PACKAGER="Xevion OS CI <build@xevion.invalid>" abuild-keygen -a -i -n
               git clone --depth 1 https://github.com/alpinelinux/aports.git /tmp/aports
               install -m 0644 build/mkimg.xevion.sh /tmp/aports/scripts/mkimg.xevion.sh
               # APK 3 removed the legacy --no-chown option still used by
@@ -37,6 +41,7 @@ jobs:
               /tmp/aports/scripts/mkimage.sh \
                 --arch x86_64 \
                 --profile xevion \
+                --hostkeys \
                 --repository https://dl-cdn.alpinelinux.org/alpine/edge/main \
                 --repository https://dl-cdn.alpinelinux.org/alpine/edge/community \
                 --outdir /work/dist \
@@ -70,4 +75,4 @@ jobs:
           gh release create "$tag" dist/*.iso dist/SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" \
             --title "Xevion OS ISO ${GITHUB_SHA::7}" \
-            --notes "Automated x86_64 bootable ISO build from main. Verify the download with SHA256SUMS. This is an experimental live image."
+            --notes "Automated x86_64 bootable ISO build from main. Verify the download with SHA256SUMS. This is an experimental live image; it is not signed with a persistent project release key."

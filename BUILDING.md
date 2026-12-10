@@ -20,6 +20,8 @@ The image targets x86_64 BIOS/UEFI PCs and virtual machines. It is an
 experimental Alpine live image with an XFCE/Xorg package set, not a finished
 installer, and hardware compatibility has not yet been certified. Test it in
 a disposable QEMU/KVM virtual machine before considering physical hardware.
+The build uses a temporary CI key for its local APK index; the ISO is not
+signed with a persistent Xevion release key.
 
 ## Browser preview
 

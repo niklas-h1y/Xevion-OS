@@ -8,9 +8,10 @@ profile_xevion() {
   profile_abbrev="xevion"
   arch="x86_64"
 
-  # CI does not hold a private Alpine package-signing key. The generated
-  # modloop is therefore unsigned; Alpine repository packages remain verified
-  # by apk during the build. Do not treat this experimental ISO as signed.
+  # CI does not hold a persistent release-signing key. The modloop is
+  # unsigned; the temporary local APK index is signed with an ephemeral CI
+  # key generated during the build. Do not treat this experimental ISO as
+  # signed by the Xevion project.
   modloop_sign=no
 
   # Keep the standard Alpine live boot/kernel/firmware setup and add an
