@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>Xevion OS — Desktop Preview</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="wallpaper"></div>
+  <main class="desktop" id="desktop" aria-label="Xevion desktop">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">X</span><span>XEVION</span><span class="edition">OS</span></div>
+      <div class="top-center" id="date-label">A calmer kind of computing</div>
+      <div class="system-status"><span class="status-dot"></span><span>System ready</span><span class="divider"></span><span id="clock">09:41</span><button class="icon-button" id="quick-toggle" aria-label="Quick settings">☷</button></div>
+    </header>
+
+    <section class="desktop-icons" aria-label="Desktop shortcuts">
+      <button class="desktop-icon" data-app="files"><span class="icon-tile folder">▰</span><span>My Files</span></button>
+      <button class="desktop-icon" data-app="terminal"><span class="icon-tile terminal-icon">›_</span><span>Terminal</span></button>
+      <button class="desktop-icon" data-app="store"><span class="icon-tile store-icon">✳</span><span>Discover</span></button>
+      <button class="desktop-icon" data-app="settings"><span class="icon-tile settings-icon">⚙</span><span>Settings</span></button>
+    </section>
+
+    <section class="window-area" id="window-area"></section>
+
+    <div class="welcome-card" id="welcome-card">
+      <div class="welcome-eyebrow"><span class="status-dot"></span> XEVION OS · CONCEPT BUILD</div>
+      <h1>Make room<br>for <span>what's next.</span></h1>
+      <p>A lightweight Linux foundation.<br>A desktop with its own point of view.</p>
+      <button class="primary-button" id="welcome-open">Explore your desktop <span>↗</span></button>
+    </div>
+
+    <aside class="quick-panel" id="quick-panel">
+      <div class="panel-heading"><div><small>CONTROL CENTER</small><h2>Quick settings</h2></div><button class="icon-button" id="close-quick">×</button></div>
+      <div class="quick-grid"><button class="quick-tile active">◉<span>Wi-Fi</span><small>Connected</small></button><button class="quick-tile active">◐<span>Bluetooth</span><small>On</small></button><button class="quick-tile">☾<span>Focus</span><small>Off</small></button><button class="quick-tile active">▰<span>Night light</span><small>On</small></button></div>
+      <div class="brightness"><span>☼</span><input type="range" min="10" max="100" value="82" aria-label="Brightness"><b>82%</b></div>
+      <div class="panel-foot">Xevion Core · Preview environment</div>
+    </aside>
+
+    <nav class="dock" aria-label="Application dock">
+      <button class="dock-launcher" id="launcher-toggle" aria-label="Open launcher"><span class="brand-mark">X</span></button>
+      <span class="dock-separator"></span>
+      <button class="dock-app" data-app="files" aria-label="Files">▰</button>
+      <button class="dock-app" data-app="browser" aria-label="Browser">◉</button>
+      <button class="dock-app" data-app="terminal" aria-label="Terminal">›_</button>
+      <button class="dock-app" data-app="settings" aria-label="Settings">⚙</button>
+      <button class="dock-app" data-app="store" aria-label="Discover">✳</button>
+      <span class="dock-spacer"></span><button class="dock-app trash" aria-label="Trash">▤</button>
+    </nav>
+
+    <section class="launcher" id="launcher">
+      <div class="launcher-search">⌕ <input id="app-search" placeholder="Search apps and settings…" autocomplete="off"></div>
+      <div class="launcher-label">YOUR WORKSPACE <span>ALL APPS</span></div>
+      <div class="app-grid" id="app-grid">
+        <button data-app="browser"><i class="app-symbol browser-symbol">◉</i>Web</button>
+        <button data-app="files"><i class="app-symbol folder">▰</i>Files</button>
+        <button data-app="terminal"><i class="app-symbol terminal-icon">›_</i>Terminal</button>
+        <button data-app="settings"><i class="app-symbol settings-icon">⚙</i>Settings</button>
+        <button data-app="store"><i class="app-symbol store-icon">✳</i>Discover</button>
+        <button data-app="about"><i class="app-symbol about-icon">X</i>About Xevion</button>
+      </div>
+      <div class="launcher-bottom"><span>● Xevion OS</span><button data-app="settings">Preferences ↗</button></div>
+    </section>
+
+    <div class="toast" id="toast" role="status"></div>
+  </main>
+  <script src="desktop.js"></script>
+</body>
+</html>
