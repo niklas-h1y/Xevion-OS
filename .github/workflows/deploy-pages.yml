@@ -1,0 +1,73 @@
+name: Deploy Xevion OS emulator to GitHub Pages
+
+on:
+  workflow_run:
+    workflows: ["Build Xevion OS ISO (32-bit + 64-bit)"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: xevion-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out site
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download ISO artifact from completed build
+        if: github.event_name == 'workflow_run'
+        uses: actions/download-artifact@v4
+        with:
+          name: xevion-os-isos
+          path: dist
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id }}
+
+      - name: Download latest successful build artifact for manual deployment
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow pages.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
+          test -n "$run_id"
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name xevion-os-isos --dir dist
+
+      - name: Prepare Pages site with the 32-bit ISO
+        run: |
+          set -eux
+          iso="$(find dist -maxdepth 1 -type f -name '*-x86.iso' ! -name '*x86_64*' | head -n 1)"
+          test -n "$iso"
+          mkdir -p site
+          cp index.html desktop-preview.html styles.css desktop.js site/
+          cp "$iso" site/xevion.iso
+          printf 'Build run: %s\n' "${{ github.event.workflow_run.id }}" > site/build-info.txt
+          du -h site/xevion.iso
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
